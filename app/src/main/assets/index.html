@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>El Reto del Polvito: Trivial Canario · Boda de Johanna y Enrique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    @keyframes spinWheel {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-shake { animation: shake 0.45s ease-in-out; }
+    .animate-spin-once { animation: spinWheel 0.55s ease-out; }
+    /* Custom scrollbar for tablet friendliness */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-amber-50/60 to-yellow-100/70 min-h-screen text-slate-800 flex flex-col">
+
+  <!-- BARRA SUPERIOR -->
+  <header class="bg-gradient-to-r from-sky-700 via-sky-600 to-blue-700 text-white shadow-lg sticky top-0 z-30 border-b-4 border-amber-400">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-400 text-sky-950 font-black text-2xl flex items-center justify-center shadow-inner shrink-0">
+          🍮
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-tight leading-tight">
+            El Reto del Polvito <span class="text-amber-300">· Trivial Canario</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-100 font-medium">
+            Boda de Johanna y Enrique · Bando de Gran Canaria
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-jueces" onclick="toggleModal('modal-jueces', true)"
+          class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-white/25 shadow-sm">
+          <span>⚖️</span>
+          <span>Guía y Estudio Jueces</span>
+        </button>
+        <button id="btn-reiniciar" onclick="toggleModal('modal-reset', true)"
+          class="hidden px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-sky-950 active:scale-95 transition text-xs sm:text-sm font-extrabold shadow-sm">
+          ⚙️ Parejas
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col gap-6">
+
+    <!-- PANTALLA 1: CONFIGURACIÓN DE PAREJAS -->
+    <section id="screen-setup" class="bg-white rounded-3xl shadow-xl border border-amber-200/80 p-5 sm:p-8 animate-pop">
+      <div class="text-center max-w-2xl mx-auto mb-6">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs uppercase tracking-wider mb-2">
+          🇮🇨 Sobremesa por Parejas · Edición Gran Canaria
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
+          Organiza las parejas para ganar el Polvito Uruguayo
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base">
+          Dividan a los comensales en parejas (hasta 20 parejas / 40 personas). La primera pareja en llegar a la meta será la primera en catar el postre de Johanna y Enrique. ¡Si fallan, <strong>los dos</strong> comen grajea!
+        </p>
+      </div>
+
+      <!-- Selector número de parejas y meta -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+        <div class="bg-sky-50/80 rounded-2xl p-4 sm:p-5 border border-sky-200">
+          <div class="flex items-center justify-between mb-3">
+            <label for="pair-count-slider" class="text-sm font-extrabold text-sky-900 uppercase tracking-wide">
+              1. Número de parejas (2 a 20)
+            </label>
+            <span id="pair-count-badge" class="px-3 py-1 rounded-xl bg-sky-600 text-white font-black text-sm">
+              15 parejas (30 pers.)
+            </span>
+          </div>
+          <input id="pair-count-slider" type="range" min="2" max="20" value="15" oninput="setPairCount(Number(this.value))"
+            class="w-full accent-sky-600 h-2.5 bg-sky-200 rounded-lg cursor-pointer mb-3" />
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onclick="setPairCount(6)" data-count="6" class="pair-preset-btn py-2 rounded-xl font-black text-xs sm:text-sm border-2 transition">6 par.</button>
+            <button type="button" onclick="setPairCount(10)" data-count="10" class="pair-preset-btn py-2 rounded-xl font-black text-xs sm:text-sm border-2 transition">10 par.</button>
+            <button type="button" onclick="setPairCount(12)" data-count="12" class="pair-preset-btn py-2 rounded-xl font-black text-xs sm:text-sm border-2 transition">12 par.</button>
+            <button type="button" onclick="setPairCount(15)" data-count="15" class="pair-preset-btn py-2 rounded-xl font-black text-xs sm:text-sm border-2 transition">15 par.</button>
+            <button type="button" onclick="setPairCount(20)" data-count="20" class="pair-preset-btn py-2 rounded-xl font-black text-xs sm:text-sm border-2 transition">20 par.</button>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/80 rounded-2xl p-4 sm:p-5 border border-amber-200 flex flex-col justify-between">
+          <div>
+            <label class="block text-sm font-extrabold text-amber-900 uppercase tracking-wide mb-3">
+              2. Aciertos para llegar al Polvito (Meta)
+            </label>
+            <div class="grid grid-cols-4 gap-2" id="goal-buttons">
+              <button type="button" onclick="setGoalPoints(3)" data-goal="3" class="goal-btn py-3 rounded-xl font-black text-base border-2 transition">3 pts</button>
+              <button type="button" onclick="setGoalPoints(5)" data-goal="5" class="goal-btn py-3 rounded-xl font-black text-base border-2 transition">5 pts</button>
+              <button type="button" onclick="setGoalPoints(7)" data-goal="7" class="goal-btn py-3 rounded-xl font-black text-base border-2 transition">7 pts</button>
+              <button type="button" onclick="setGoalPoints(10)" data-goal="10" class="goal-btn py-3 rounded-xl font-black text-base border-2 transition">10 pts</button>
+            </div>
+          </div>
+          <p class="text-xs text-amber-800/90 font-medium mt-3">
+            💡 Con 15–20 parejas, una meta de <strong>3 o 5 puntos</strong> mantiene la sobremesa viva alrededor de 1 hora.
+          </p>
+        </div>
+      </div>
+
+      <!-- Nombres de las parejas -->
+      <div class="mb-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <label class="text-sm font-extrabold text-slate-800 uppercase tracking-wide">
+            3. Nombres de cada pareja (editable)
+          </label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="autofillDefaultPairs()"
+              class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-xs transition">
+              ✨ Nombres canarios
+            </button>
+            <button type="button" onclick="clearPairInputs()"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              🧹 Limpiar nombres
+            </button>
+          </div>
+        </div>
+        <div id="pair-inputs-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Generado dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Resumen mazo y botón empezar -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200">
+        <div class="text-xs sm:text-sm text-slate-600 font-medium text-center sm:text-left">
+          📚 Mazo cargado: <strong class="text-sky-700" id="total-exp-count">50 expresiones</strong> y <strong class="text-amber-700" id="total-pal-count">50 palabras</strong> canarias.
+        </div>
+        <button onclick="startGame()"
+          class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-black text-lg shadow-lg shadow-sky-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+          <span>🚀 ¡EMPEZAR EL RETO!</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: JUEGO ACTIVO -->
+    <section id="screen-game" class="hidden flex-col gap-5">
+
+      <!-- TABLERO COMPACTO EN CUADRÍCULA PARA PAREJAS -->
+      <div class="bg-white rounded-3xl shadow-md border border-sky-200/80 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🏁</span>
+            <h2 class="text-sm sm:text-base font-black text-slate-800 uppercase tracking-wide">
+              Marcador de Parejas hacia el Polvito
+            </h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="leader-badge" class="hidden sm:inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-900 font-bold text-xs">
+              En cabeza: —
+            </span>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-extrabold text-xs">
+              Meta: <span id="display-goal">5</span> pts 🍮
+            </span>
+          </div>
+        </div>
+
+        <div id="race-board" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+          <!-- Tarjetas compactas generadas por JS -->
+        </div>
+      </div>
+
+      <!-- PANEL DE TURNO Y TEMPORIZADOR -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Indicador de Turno de la Pareja -->
+        <div id="turn-banner" class="lg:col-span-7 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-300 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div id="current-team-badge" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/90 shadow flex flex-col items-center justify-center shrink-0">
+              <span id="current-team-icon" class="text-2xl sm:text-3xl leading-none">🥔</span>
+              <span id="current-team-num" class="text-[10px] font-black text-sky-950 uppercase mt-0.5">#1</span>
+            </div>
+            <div class="min-w-0">
+              <span class="inline-block px-2.5 py-0.5 rounded-lg bg-sky-950/15 text-sky-950 font-extrabold text-xs uppercase tracking-wider mb-1">
+                Turno de la pareja
+              </span>
+              <h3 id="current-team-name" class="text-xl sm:text-2xl font-black text-sky-950 leading-tight truncate">
+                Pareja 1 · Los Baifos
+              </h3>
+              <p class="text-xs font-semibold text-sky-900/80 mt-0.5">
+                <span id="deck-remaining-label">50 expr. · 50 palabras</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Controles rápidos de jueces -->
+          <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+            <button type="button" onclick="adjustCurrentTeamScore(-1)" title="Restar 1 punto"
+              class="px-2.5 py-2 rounded-xl bg-white/70 hover:bg-white text-sky-950 font-black text-xs shadow-sm active:scale-95 transition">
+              -1 pt
+            </button>
+            <button type="button" onclick="adjustCurrentTeamScore(1)" title="Sumar 1 punto manual"
+              class="px-2.5 py-2 rounded-xl bg-white/70 hover:bg-white text-sky-950 font-black text-xs shadow-sm active:scale-95 transition">
+              +1 pt
+            </button>
+            <button type="button" onclick="nextTurn()" title="Saltar turno a la siguiente pareja"
+              class="px-3 py-2 rounded-xl bg-sky-950/85 hover:bg-sky-950 text-white font-bold text-xs shadow-sm active:scale-95 transition">
+              Pasar ⏭️
+            </button>
+          </div>
+        </div>
+
+        <!-- Temporizador de 60 segundos -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="timer-circle" class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-800 flex flex-col items-center justify-center font-black border-2 border-sky-300 transition-colors">
+              <span id="timer-display" class="text-2xl leading-none">60</span>
+              <span class="text-[10px] uppercase tracking-wider font-bold mt-0.5">seg</span>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Tiempo de pareja</div>
+              <div id="timer-status-text" class="text-sm font-bold text-slate-700">Listo para empezar</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-timer-toggle" onclick="toggleTimer()" disabled
+              class="px-3.5 py-3 rounded-xl bg-slate-100 text-slate-400 font-extrabold text-xs sm:text-sm transition disabled:opacity-50">
+              ⏯️ Pausa
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZONA DE ACCIÓN / TARJETA -->
+      <div id="card-arena" class="bg-white rounded-3xl shadow-xl border-2 border-sky-200 p-5 sm:p-8 min-h-[340px] flex flex-col justify-center">
+
+        <!-- ESTADO A: BOTÓN DE AZAR ("¿EXPRESIÓN O PALABRA?") -->
+        <div id="state-spin" class="text-center max-w-xl mx-auto py-4">
+          <div id="wheel-icon" class="w-24 h-24 mx-auto mb-4 rounded-3xl bg-gradient-to-tr from-sky-600 to-amber-400 text-white text-5xl flex items-center justify-center shadow-lg">
+            🎲
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
+            ¿Expresión o Palabra?
+          </h3>
+          <p class="text-slate-600 text-sm sm:text-base mb-6">
+            Pulsa para que el azar decida la prueba de la pareja. Tendrán <strong>1 minuto</strong> entre los dos para resolverla. ¡Si fallan, <strong>los dos comen grajea</strong>!
+          </p>
+          <button id="btn-draw-card" onclick="drawRandomCard()"
+            class="w-full sm:w-auto px-9 py-5 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-sky-700 hover:from-sky-500 hover:to-blue-600 text-white font-black text-xl shadow-xl shadow-sky-600/30 active:scale-95 transition">
+            🎰 ¡GIRAR Y SACAR TARJETA!
+          </button>
+        </div>
+
+        <!-- ESTADO B: TARJETA DE EXPRESIÓN -->
+        <div id="state-expression" class="hidden flex-col gap-5 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <span class="px-3.5 py-1.5 rounded-xl bg-sky-100 text-sky-800 font-black text-xs sm:text-sm uppercase tracking-wider">
+              🗣️ Modo Expresión Canaria
+            </span>
+            <span class="text-xs font-bold text-slate-500">
+              Pónganse de acuerdo en pareja y pulsen la respuesta real
+            </span>
+          </div>
+
+          <div class="bg-gradient-to-br from-sky-50 to-blue-50/70 rounded-2xl p-5 sm:p-6 border border-sky-200 text-center">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-sky-600 mb-1">¿Qué significa decir...?</p>
+            <h3 id="exp-prompt" class="text-2xl sm:text-4xl font-black text-slate-900 leading-snug">
+              «Se me fue el baifo»
+            </h3>
+          </div>
+
+          <div id="exp-options" class="grid grid-cols-1 gap-3">
+            <!-- 3 botones generados dinámicamente -->
+          </div>
+
+          <!-- Feedback tras responder Expresión -->
+          <div id="exp-feedback" class="hidden rounded-2xl p-4 sm:p-5 border-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h4 id="exp-feedback-title" class="text-lg sm:text-xl font-black mb-1"></h4>
+                <p id="exp-feedback-desc" class="text-sm sm:text-base font-medium"></p>
+              </div>
+              <button onclick="nextTurn()"
+                class="px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm sm:text-base shrink-0 active:scale-95 transition">
+                Siguiente pareja ➡️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ESTADO C: TARJETA DE PALABRA -->
+        <div id="state-word" class="hidden flex-col gap-5 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <span class="px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-900 font-black text-xs sm:text-sm uppercase tracking-wider">
+              📖 Modo Palabra Canaria
+            </span>
+            <span class="text-xs font-bold text-slate-500">
+              Consensúenla en pareja y díganla en voz alta antes del minuto
+            </span>
+          </div>
+
+          <div class="bg-gradient-to-br from-amber-50 to-yellow-50/80 rounded-2xl p-5 sm:p-7 border border-amber-200 text-center">
+            <p class="text-xs font-extrabold uppercase tracking-widest text-amber-700 mb-2">
+              ¿Cómo decimos en Canarias a...?
+            </p>
+            <h3 id="word-definition" class="text-xl sm:text-3xl font-black text-slate-900 leading-snug">
+              Vehículo de transporte público de pasajeros que hace rutas urbanas o interurbanas.
+            </h3>
+          </div>
+
+          <!-- Botón revelar para jueces -->
+          <div id="word-reveal-box" class="text-center">
+            <button onclick="revealWordAnswer()"
+              class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-sky-950 font-black text-base sm:text-lg shadow-md active:scale-95 transition">
+              👁️ Revelar respuesta para Johanna y Enrique
+            </button>
+          </div>
+
+          <!-- Respuesta revelada + Botones de Jueces -->
+          <div id="word-answer-panel" class="hidden flex-col gap-4 animate-pop">
+            <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-400 p-4 sm:p-5 text-center">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 block mb-1">
+                Respuesta en Canarias
+              </span>
+              <div id="word-answer-text" class="text-2xl sm:text-3xl font-black text-emerald-950">
+                GUAGUA
+              </div>
+              <p id="word-answer-note" class="text-xs sm:text-sm text-emerald-800 font-medium mt-1"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="judgeWord(true)"
+                class="py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base sm:text-lg shadow-lg shadow-emerald-600/25 active:scale-95 transition flex items-center justify-center gap-2">
+                <span>✅ ¡ACIERTO! (+1 punto)</span>
+              </button>
+              <button onclick="judgeWord(false)"
+                class="py-4 px-5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-base sm:text-lg shadow-lg shadow-rose-600/25 active:scale-95 transition flex items-center justify-center gap-2">
+                <span>🍬 ¡FALLO! (Grajea para los 2)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PANTALLA 3: VICTORIA -->
+    <section id="screen-victory" class="hidden bg-white rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-10 text-center animate-pop">
+      <div class="text-6xl sm:text-7xl mb-3">🏆🍮🇮🇨</div>
+      <span class="inline-block px-4 py-1.5 rounded-full bg-amber-100 text-amber-900 font-black text-xs sm:text-sm uppercase tracking-wider mb-3">
+        ¡Tenemos Pareja Campeona del Trivial Canario!
+      </span>
+      <h2 id="winner-team-title" class="text-3xl sm:text-5xl font-black text-sky-900 mb-3">
+        ¡Pareja 1 · Los Baifos!
+      </h2>
+      <p class="text-base sm:text-xl text-slate-700 max-w-xl mx-auto font-medium mb-6">
+        Han demostrado dominar el léxico de Gran Canaria y se ganan el honor oficial de <strong>ser los primeros en catar el Polvito Uruguayo</strong> de Johanna y Enrique.
+      </p>
+
+      <div id="final-standings" class="max-w-lg mx-auto bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-7 text-left space-y-1.5 max-h-[280px] overflow-y-auto">
+        <!-- Clasificación final -->
+      </div>
+
+      <button onclick="resetToSetup()"
+        class="px-8 py-4 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-black text-lg shadow-lg active:scale-95 transition">
+        🔄 Jugar otra partida
+      </button>
+    </section>
+
+  </main>
+
+  <!-- MODAL ALERTA DE GRAJEA EN PAREJA (PENALIZACIÓN) -->
+  <div id="modal-grajea" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-rose-500 animate-shake">
+      <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-rose-100 text-5xl flex items-center justify-center">
+        🍬🍬🤢
+      </div>
+      <span id="grajea-reason-badge" class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold text-xs uppercase tracking-wider mb-2">
+        ¡Pareja penalizada!
+      </span>
+      <h3 class="text-2xl sm:text-3xl font-black text-rose-600 mb-2">
+        ¡LOS DOS A COMER GRAJEA!
+      </h3>
+      <p id="grajea-detail-text" class="text-slate-700 font-medium text-sm sm:text-base mb-5">
+        Ambos integrantes de la pareja deben coger una grajea misteriosa al mismo tiempo... ¿Les tocará sabor rico o sabor asqueroso? ¡Sin hacer trampas!
+      </p>
+      <div id="grajea-correct-reveal" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 mb-5 text-sm text-slate-800">
+      </div>
+      <button onclick="closeGrajeaModal()"
+        class="w-full py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-lg shadow-lg active:scale-95 transition">
+        😋 ¡Grajeas comidas! Continuar
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL GUÍA Y ESTUDIO PARA JUECES (JOHANNA Y ENRIQUE) -->
+  <div id="modal-jueces" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-sky-300 animate-pop overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-sky-50/70">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">⚖️</span>
+          <h3 class="text-lg sm:text-xl font-black text-slate-900">Jueces: Johanna y Enrique</h3>
+        </div>
+        <button onclick="toggleModal('modal-jueces', false)" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-200 font-black text-slate-600 border border-slate-200">✕</button>
+      </div>
+
+      <!-- Pestañas dentro del modal -->
+      <div class="flex border-b border-slate-200 px-6 bg-slate-50 gap-2 pt-2">
+        <button id="tab-btn-reglas" onclick="switchJudgeTab('reglas')"
+          class="px-4 py-2.5 rounded-t-xl font-black text-xs sm:text-sm bg-white text-sky-800 border-t border-x border-slate-200 -mb-px">
+          📋 Reglas del Reto
+        </button>
+        <button id="tab-btn-chuleta" onclick="switchJudgeTab('chuleta')"
+          class="px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900">
+          📚 Chuleta de Estudio (100 términos)
+        </button>
+      </div>
+
+      <!-- Contenido Pestaña Reglas -->
+      <div id="tab-content-reglas" class="p-6 overflow-y-auto space-y-4 text-sm sm:text-base text-slate-700">
+        <div class="bg-sky-50 rounded-2xl p-4 border border-sky-200">
+          <h4 class="font-black text-sky-900 mb-1">1. Objetivo y Premio</h4>
+          <p>Nadie prueba el <strong>Polvito Uruguayo</strong> hasta terminar el juego. La primera pareja en alcanzar la meta gana el honor oficial de ser los primeros en catar el postre.</p>
+        </div>
+
+        <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200">
+          <h4 class="font-black text-amber-900 mb-1">2. Mecánica por Parejas (Azar + 1 Minuto)</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Expresión:</strong> Salen 3 opciones (una real, una trampa literal y otra contraria). La pareja tiene 60 segundos para deliberar y pulsar la correcta.</li>
+            <li><strong>Palabra:</strong> Se lee la definición en español. La pareja tiene 60 segundos para decir la palabra canaria en voz alta. Vosotros pulsáis <em>Revelar</em> y dictamináis si aciertan.</li>
+          </ul>
+        </div>
+
+        <div class="bg-rose-50 rounded-2xl p-4 border border-rose-200">
+          <h4 class="font-black text-rose-900 mb-1">3. La Ley de la Grajea Doble</h4>
+          <p>Si una pareja falla o <strong>se queda sin tiempo (60 seg)</strong>, <strong>los dos miembros de la pareja</strong> tienen que comerse una grajea misteriosa (¿sabor bueno o asqueroso?) delante de todos.</p>
+        </div>
+
+        <p class="text-xs text-slate-500 italic">
+          Consejo desde Gran Canaria: Tenéis la última palabra como jueces. Si una pareja dice una variante grancanaria válida, dadla por buena con arte.
+        </p>
+      </div>
+
+      <!-- Contenido Pestaña Chuleta de Estudio -->
+      <div id="tab-content-chuleta" class="hidden p-6 overflow-y-auto space-y-4 text-sm">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="chuleta-search" type="text" oninput="renderChuleta()" placeholder="Buscar expresión o palabra..."
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:outline-none font-medium" />
+        </div>
+        <div id="chuleta-list" class="space-y-2.5">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <div class="border-t border-slate-200 px-6 py-3.5 bg-slate-50">
+        <button onclick="toggleModal('modal-jueces', false)"
+          class="w-full py-3 rounded-2xl bg-sky-700 hover:bg-sky-600 text-white font-black text-base transition">
+          ¡Listo, volver al juego!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAR REINICIO -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-pop">
+      <div class="text-4xl mb-2">⚙️</div>
+      <h3 class="text-xl font-black text-slate-900 mb-2">¿Volver a configurar parejas?</h3>
+      <p class="text-sm text-slate-600 mb-5">Se perderá el marcador actual y volverás a la selección de parejas.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="toggleModal('modal-reset', false)" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">Cancelar</button>
+        <button onclick="resetToSetup()" class="py-3 rounded-xl bg-amber-400 hover:bg-amber-300 font-black text-sky-950">Sí, volver</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BANCO DE DATOS: 50 EXPRESIONES CANARIAS (REAL / LITERAL / CONTRARIA)
+    // =========================================================================
+    const EXPRESSIONS_DB = [
+      {
+        expr: "«Se me fue el baifo»",
+        real: "Perder el hilo, distraerse u olvidarse de algo en un momento dado.",
+        literal: "Que una cría de cabra se escapó del corral y anda suelta por el monte.",
+        opposite: "Estar súper concentrado, atento a cada detalle y sin despistarse ni un segundo."
+      },
+      {
+        expr: "«No seas chafalmeja»",
+        real: "No ser torpe, chapucero, desmañado o hacer las cosas mal hechas.",
+        literal: "No cocinar un guiso mezclando almejas con chufas.",
+        opposite: "Ser extremadamente fino, meticuloso y perfeccionista en cada tarea."
+      },
+      {
+        expr: "«¡Fuerte pelete!»",
+        real: "Hace un frío notable o corre un aire helado muy molesto.",
+        literal: "Tener una cabellera enorme, espesa y muy rizada.",
+        opposite: "Hacer un calor sofocante y bochornoso propio del pleno verano."
+      },
+      {
+        expr: "«¡Fuerte calufa!»",
+        real: "Hace un calor intenso, pegajoso y bochornoso.",
+        literal: "Haber encontrado una trufa gigante debajo de un árbol.",
+        opposite: "Estar tiritando de frío en mitad de una nevada."
+      },
+      {
+        expr: "«Estar embebecido»",
+        real: "Quedarse absorto, hipnotizado o totalmente ensimismado mirando o haciendo algo.",
+        literal: "Haber empapado un bizcocho en almíbar hasta que chorrea.",
+        opposite: "Estar hiperactivo, inquieto y sin prestar atención a nada."
+      },
+      {
+        expr: "«Dame un pisco»",
+        real: "Dame una cantidad muy pequeña, un poquito o un mínimo de algo.",
+        literal: "Dame un pellizco fuerte en el brazo con los dedos.",
+        opposite: "Llénamelo hasta arriba en abundancia exagerada."
+      },
+      {
+        expr: "«Coger una perreta»",
+        real: "Enfadarse mucho, coger un berrinche o una rabieta infantil.",
+        literal: "Adoptar una perrita pequeña en una protectora de animales.",
+        opposite: "Ponerse a reír a carcajadas de pura alegría."
+      },
+      {
+        expr: "«Irse de belingo»",
+        real: "Salir de fiesta, parranda o juerga con amigos.",
+        literal: "Subirse a un columpio muy alto en el parque.",
+        opposite: "Quedarse encerrado en casa durmiendo temprano."
+      },
+      {
+        expr: "«Estar hecho un tollo»",
+        real: "Estar agotado, reventado físicamente o muy mal de salud/aspecto.",
+        literal: "Haberse convertido en una tira seca de pescado salado al sol.",
+        opposite: "Estar rebosante de energía, fresco y recién salido del gimnasio."
+      },
+      {
+        expr: "«Armar un fisco»",
+        real: "Montar un lío, un escándalo, un alboroto o una discusión.",
+        literal: "Construir un silbato pequeño con una caña.",
+        opposite: "Mantener un silencio absoluto y una paz total."
+      },
+      {
+        expr: "«¡Ños, qué fuerte!»",
+        real: "Exclamación de asombro, sorpresa o impresión ante algo llamativo.",
+        literal: "Probar un alimento que pica tantísimo que hace llorar.",
+        opposite: "Mostrar total indiferencia porque algo te da exactamente igual."
+      },
+      {
+        expr: "«Estar arrebujado»",
+        real: "Estar muy abrigado y tapado con mantas, o hecho un lío/enrollado.",
+        literal: "Haber dibujado muchos garabatos encima de un papel.",
+        opposite: "Estar completamente destapado y pasando fresco."
+      },
+      {
+        expr: "«¡Vete a freír chuchangas!»",
+        real: "Mandar a alguien a paseo o a freír espárragos porque te está molestando.",
+        literal: "Ir a la cocina a preparar una sartén de caracoles terrestres.",
+        opposite: "Invitar amablemente a alguien a sentarse a tu lado."
+      },
+      {
+        expr: "«Tener mucho fundamento»",
+        real: "Ser una persona sensata, formal, con criterio y bien educada.",
+        literal: "Tener unos cimientos de hormigón muy profundos en la casa.",
+        opposite: "Ser un cabeza loca irresponsable y sin palabra."
+      },
+      {
+        expr: "«Estar en la parra»",
+        real: "Estar despistado, en las nubes o sin enterarse de lo que pasa alrededor.",
+        literal: "Estar subido a una escalera recogiendo racimos de uvas.",
+        opposite: "Estar súper alerta y enterado de absolutamente todo."
+      },
+      {
+        expr: "«¡Agüita con ese!»",
+        real: "Cuidado con esa persona o situación, que tiene tela o es de cuidado.",
+        literal: "Pedir que le echen un vaso de agua fresca por encima.",
+        opposite: "Confiar ciegamente porque es inofensivo y predecible."
+      },
+      {
+        expr: "«Estar de un magua»",
+        real: "Sentir pena, lástima, nostalgia o decepción por algo que no salió bien.",
+        literal: "Estar recubierto de una capa brillante de esmalte.",
+        opposite: "Sentir una euforia desbordante y ganas de celebrar."
+      },
+      {
+        expr: "«Pegarse un enyesque»",
+        real: "Tomar un aperitivo, picoteo o tentempié ligero entre horas.",
+        literal: "Darse un golpe fuerte contra una pared recién enyesada.",
+        opposite: "Hacer un ayuno estricto de veinticuatro horas."
+      },
+      {
+        expr: "«No dar ni golpe»",
+        real: "No trabajar absolutamente nada, estar vago o sin hacer esfuerzo.",
+        literal: "Tener una puntería pésima jugando al tenis o al golf.",
+        opposite: "Trabajar sin descanso de sol a sol."
+      },
+      {
+        expr: "«Estar atravesado»",
+        real: "Estar de mal humor, susceptible, agrio o con ganas de discutir.",
+        literal: "Haber aparcado el coche ocupando dos carriles en perpendicular.",
+        opposite: "Estar simpatiquísimo, amable y de buen rollo con todo el mundo."
+      },
+      {
+        expr: "«¡Chiquito rebumbio!»",
+        real: "Menudo jaleo, desorden, ruido o confusión de gente.",
+        literal: "Un tambor diminuto que apenas suena al golpearlo.",
+        opposite: "Un orden impecable y una calma absoluta."
+      },
+      {
+        expr: "«Quedarse mosca»",
+        real: "Quedarse mosqueado, receloso o sospechando que algo raro pasa.",
+        literal: "Quedarse quieto en la pared como un insecto.",
+        opposite: "Quedarse totalmente tranquilo y sin ninguna sospecha."
+      },
+      {
+        expr: "«¡Qué pejiguera!»",
+        real: "Qué fastidio, qué molestia o qué persona tan pesada e insistente.",
+        literal: "Un árbol lleno de melocotones maduros en verano.",
+        opposite: "Qué maravilla, qué alivio y qué comodidad."
+      },
+      {
+        expr: "«Estar apalancado»",
+        real: "Quedarse cómodo y sin moverse de un sitio durante mucho rato.",
+        literal: "Estar haciendo fuerza con una barra de hierro para levantar una piedra.",
+        opposite: "Estar corriendo de un lado para otro sin parar."
+      },
+      {
+        expr: "«Ir como una moto»",
+        real: "Ir muy acelerado, rápido o con muchísima energía.",
+        literal: "Ir haciendo ruido de motor con la boca por la calle.",
+        opposite: "Ir lentísimo, con calma y sin ninguna prisa."
+      },
+      {
+        expr: "«Estar desinquieto»",
+        real: "Ser muy nervioso, movido, travieso o no parar quieto ni un segundo.",
+        literal: "Estar profundamente dormido y relajado en el sofá.",
+        opposite: "Ser una persona tranquilísima y pausada."
+      },
+      {
+        expr: "«¡Deja el golisneo!»",
+        real: "Deja de cotillear, curiosear o meter las narices donde no te llaman.",
+        literal: "Deja de comer golosinas y caramelos antes de comer.",
+        opposite: "Sigue mirando para otro lado sin interesarte por nada."
+      },
+      {
+        expr: "«Dar un zurriagazo»",
+        real: "Dar un golpe fuerte, un azote o una caída aparatosa.",
+        literal: "Regalar un ramo de flores silvestres.",
+        opposite: "Dar una caricia suave y delicada."
+      },
+      {
+        expr: "«¡Chacho, estate quieto!»",
+        real: "Muchacho/a, quédate tranquilo y deja de enredar o molestar.",
+        literal: "Pedirle a una estatua de piedra que no se mueva.",
+        opposite: "Animar a alguien a que salte y haga todo el ruido posible."
+      },
+      {
+        expr: "«Tener un jilorio»",
+        real: "Tener un hambre voraz, un vacío en el estómago enorme.",
+        literal: "Tener un hilo muy fino enredado en la camisa.",
+        opposite: "Estar tan lleno después de comer que no te cabe ni un grano de arroz."
+      },
+      {
+        expr: "«Armar un sancocho»",
+        real: "Hacer un desastre, un lío monumental o una chapuza.",
+        literal: "Preparar únicamente un postre frío de helado y nata.",
+        opposite: "Resolver un problema con total limpieza y elegancia."
+      },
+      {
+        expr: "«Estar fatiga»",
+        real: "Sentir náuseas, mareo o malestar de estómago.",
+        literal: "Haber terminado de correr una maratón de cuarenta kilómetros.",
+        opposite: "Tener un apetito estupendo y el estómago como nuevo."
+      },
+      {
+        expr: "«¡Vaya tolete!»",
+        real: "Expresión coloquial para llamar a alguien tonto, corto o despistado.",
+        literal: "Señalar un trozo grande de madera bien pulida.",
+        opposite: "Alabar a alguien por ser un genio brillante."
+      },
+      {
+        expr: "«Estar enchumbado»",
+        real: "Estar empapado de agua de pies a cabeza (por lluvia o sudor).",
+        literal: "Estar conectado a un enchufe eléctrico.",
+        opposite: "Estar completamente seco bajo un paraguas."
+      },
+      {
+        expr: "«¡Chiquita pella!»",
+        real: "Una masa compacta o bola grande de algo (o un golpe/cantidad notable).",
+        literal: "Una sartén diminuta donde solo cabe un huevo de codorniz.",
+        opposite: "Unas cuantas migajas sueltas y esparcidas."
+      },
+      {
+        expr: "«Ir de tenderete»",
+        real: "Irse de reunión festiva con comida, bebida, música y guitarras/timples.",
+        literal: "Ir a montar un puesto ambulante de ropa en un mercadillo.",
+        opposite: "Ir a una biblioteca a estudiar en silencio."
+      },
+      {
+        expr: "«Estar como un trompo»",
+        real: "Estar muy lleno de comida o bebida, o dar vueltas sin parar.",
+        literal: "Estar girando sobre la punta de un dedo.",
+        opposite: "Estar completamente en ayunas y quieto."
+      },
+      {
+        expr: "«¡No me seas totorota!»",
+        real: "No seas atolondrado, ingenuo o despistado.",
+        literal: "No te pongas a dar vueltas como una peonza gigante.",
+        opposite: "No seas tan astuto y calculador."
+      },
+      {
+        expr: "«Poner el tiento»",
+        real: "Poner atención, cuidado o tacto al hacer o decir algo.",
+        literal: "Colocar un poste de madera en mitad del camino.",
+        opposite: "Actuar a lo loco sin pensar las consecuencias."
+      },
+      {
+        expr: "«Estar al golpito»",
+        real: "Ir poco a poco, sin prisas, haciendo las cosas a ritmo tranquilo.",
+        literal: "Estar recibiendo pequeños golpes en la puerta cada segundo.",
+        opposite: "Ir corriendo a toda velocidad y estresado."
+      },
+      {
+        expr: "«¡Fuerte fleje!»",
+        real: "Una cantidad enorme, muchísimo de algo.",
+        literal: "Una cinta metálica muy dura para cerrar cajas.",
+        opposite: "Casi nada, apenas una gota."
+      },
+      {
+        expr: "«Quedarse privado»",
+        real: "Quedarse profundamente dormido o encantado/fascinado con algo.",
+        literal: "Quedarse encerrado en una propiedad privada sin llaves.",
+        opposite: "Quedarse desvelado toda la noche con insomnio."
+      },
+      {
+        expr: "«Estar abobado»",
+        real: "Estar atontado, empanado o sin reaccionar.",
+        literal: "Haber tomado demasiada sopa de calabaza.",
+        opposite: "Estar súper despierto, ágil y rápido de mente."
+      },
+      {
+        expr: "«¡Qué bochinche!»",
+        real: "Qué jaleo, alboroto o lugar con mucho bullicio y ambiente.",
+        literal: "Un vaso pequeño lleno hasta el borde.",
+        opposite: "Un lugar desierto y silencioso."
+      },
+      {
+        expr: "«Tener mucha guasa»",
+        real: "Tener mucha gracia, ironía, sentido del humor o burla sana.",
+        literal: "Tener mucha humedad en las paredes de casa.",
+        opposite: "Ser una persona muy seria, seca y sin sentido del humor."
+      },
+      {
+        expr: "«Estar hecho un Cristo»",
+        real: "Estar muy sucio, despeinado, destrozado o malherido.",
+        literal: "Estar tallado en madera de cedro por un escultor.",
+        opposite: "Ir impecable de traje y corbata recién salido de la peluquería."
+      },
+      {
+        expr: "«¡Vaya pechada!»",
+        real: "Menudo hartazgo, paliza de trabajo o atracón de comer.",
+        literal: "Una pechuga de pollo a la plancha sin sal.",
+        opposite: "Un paseo cortito y sin ningún esfuerzo."
+      },
+      {
+        expr: "«Ser un puntal»",
+        real: "Ser una persona estupenda, clave, de confianza y que siempre responde.",
+        literal: "Ser un palo de madera que sostiene un techo viejo.",
+        opposite: "Ser un desastre de persona con la que nunca se puede contar."
+      },
+      {
+        expr: "«¡Ni de coña marinera!»",
+        real: "De ninguna manera, ni hablar, imposible.",
+        literal: "Navegar en un barco pesquero sin redes.",
+        opposite: "Por supuesto que sí, ahora mismo sin dudarlo."
+      },
+      {
+        expr: "«Estar trabado»",
+        real: "Quedarse bloqueado, atascado al hablar o sin saber qué decir.",
+        literal: "Estar cerrado con un candado de acero inoxidable.",
+        opposite: "Hablar con una fluidez y elocuencia extraordinarias."
+      }
+    ];
+
+    // =========================================================================
+    // 2. BANCO DE DATOS: 50 PALABRAS CANARIAS (DEFINICIÓN -> TÉRMINO CANARIO)
+    // =========================================================================
+    const WORDS_DB = [
+      { def: "Vehículo de transporte público de pasajeros que hace rutas urbanas o interurbanas.", ans: "GUAGUA", note: "Imprescindible en toda Canarias." },
+      { def: "Planta del maíz o sus granos; base fundamental del gofio.", ans: "MILLO", note: "De aquí salen las piñas de millo." },
+      { def: "Palomitas de maíz que se comen viendo una película.", ans: "ROSCAS / COTUFAS", note: "En Gran Canaria se dice muchísimo «roscas» (y en Tenerife «cotufas»)." },
+      { def: "Harina de cereales tostados (millo o trigo), alimento estrella de Canarias.", ans: "GOFIO", note: "Se toma escaldado, amasado o en leche." },
+      { def: "Manta o colcha de abrigo que se pone encima de la cama.", ans: "COBIJA", note: "Ideal cuando hace pelete por la noche." },
+      { def: "Bocadillo pequeño de pan relleno de embutido, queso o tortilla.", ans: "PULGUITA", note: "En Gran Canaria pedir una «pulguita» es lo más normal del mundo." },
+      { def: "Cacahuete (fruto seco que se suele comer tostado).", ans: "MANÍ / MANISES", note: "En singular «maní», en plural «manises»." },
+      { def: "Mazorca de maíz (ya sea tierna para hervir o seca).", ans: "PIÑA DE MILLO", note: "Típica en el puchero o el sancocho." },
+      { def: "Patata (tubérculo que aquí se prepara arrugado con mojo).", ans: "PAPA", note: "Nunca digas patata delante de un canario." },
+      { def: "Plátano pequeño, muy dulce y aromático típico de las islas.", ans: "PLÁTANO CANARIO / CAMBUR", note: "Plátano de Canarias (con sus motitas)." },
+      { def: "Alubia o judía (legumbre usada en potajes).", ans: "JUDÍA / HABICHUELA", note: "Muy común en los potajes de la isla." },
+      { def: "Persona cotilla o entrometida que siempre está curioseando.", ans: "GOLISMERO / GOLISMERA", note: "Del verbo «golisnear»." },
+      { def: "Chico joven, niño o apelativo cercano entre amigos.", ans: "PIBE / CHACHO / MACHO", note: "En Gran Canaria «pibe» y «chacho» se usan a diario." },
+      { def: "Cría de la cabra (y protagonista de la frase «se me fue el...»).", ans: "BAIFO", note: "Animal icónico del léxico canario." },
+      { def: "Pequeño aperitivo, tapa o comida ligera entre horas.", ans: "ENYESQUE", note: "Un buen enyesque antes de comer." },
+      { def: "Sandalia de goma o calzado abierto para ir a la playa.", ans: "CHOLAS", note: "Ponte las cholas para bajar a Las Canteras." },
+      { def: "Cubo o recipiente de plástico usado para la limpieza o la ropa.", ans: "BALDE", note: "Un balde de agua." },
+      { def: "Prenda impermeable que se usa para protegerse de la lluvia.", ans: "CHUBASQUERO / CAPA", note: "También se oye «capa»." },
+      { def: "Jersey fino o prenda de abrigo de punto.", ans: "PULÓVER", note: "Ponte un pulóver que refresca." },
+      { def: "Cinta adhesiva transparente para pegar papel.", ans: "FIXO", note: "En Canarias al celo se le pide «fixo»." },
+      { def: "Bolsa de plástico o papel donde se mete la compra.", ans: "EMBOSTADA / BOLSA", note: "Una embostada llena de cosas." },
+      { def: "Persona torpe, chapucera o que hace las cosas sin cuidado.", ans: "CHAFALMEJA", note: "Uno de los insultos cariñosos más grancanarios." },
+      { def: "Postre típico de Gran Canaria hecho con galleta María, nata, dulce de leche y suspiros.", ans: "POLVITO URUGUAYO", note: "¡El premio de hoy!" },
+      { def: "Merengue seco tradicional muy famoso en el municipio de Moya (Gran Canaria).", ans: "SUSPIROS (DE MOYA)", note: "Imprescindibles para hacer un buen Polvito Uruguayo." },
+      { def: "Refresco canario muy famoso con sabor a fresa (o naranja/manzana).", ans: "CLIPPER", note: "El Clipper de fresa es patrimonio sentimental." },
+      { def: "Chocolatina de barquillo relleno típica de Gran Canaria.", ans: "AMBROSÍA (TIRMA)", note: "Las ambrosías Tirma son legendarias." },
+      { def: "Salsa típica canaria hecha con ajo, comino, aceite, vinagre y pimienta o cilantro.", ans: "MOJO (PICÓN / VERDE)", note: "Indispensable con las papas arrugadas." },
+      { def: "Guiso tradicional canario hecho con garbanzos, carne desmechada, papas y especias.", ans: "ROPA VIEJA", note: "Uno de los platos estrella de los domingos." },
+      { def: "Carne de cerdo adobada con ajo, pimentón, orégano, vino y vinagre, frita en dados.", ans: "CARNE FIESTA", note: "Típica de cualquier romería o bochinche." },
+      { def: "Gofio amasado con caldo de pescado o puchero hasta quedar cremoso.", ans: "GOFIO ESCALDADO", note: "Se suele acompañar con cebolla roja cruda." },
+      { def: "Cerveza rubia icónica originaria de Las Palmas de Gran Canaria.", ans: "TROPICAL", note: "La rival amistosa de la Dorada." },
+      { def: "Licor tradicional elaborado con ron de caña y miel de abejas.", ans: "RON MIEL", note: "El chupito obligatorio de cualquier sobremesa canaria." },
+      { def: "Bar o casa de comidas tradicional, rústica y económica típica de Canarias.", ans: "BOCHINCHE / GUACHINCHE", note: "En Gran Canaria se llaman «bochinches»." },
+      { def: "Fiesta popular con carretas, música folclórica, comida típica y vestimenta tradicional.", ans: "ROMERÍA", note: "La fiesta canaria por excelencia." },
+      { def: "Instrumento de cuerda pequeño de 4 o 5 cuerdas, símbolo musical de Canarias.", ans: "TIMPLE", note: "El alma de cualquier parranda." },
+      { def: "Instrumento de percusión hecho con dos piezas cóncavas de madera o hueso que se chocan.", ans: "CHÁCARAS", note: "Muy típicas del folclore canario." },
+      { def: "Barranco o cauce seco por donde corre el agua cuando llueve en las islas.", ans: "BARRANCO", note: "La geografía de Gran Canaria está llena de ellos." },
+      { def: "Playa urbana más famosa de Las Palmas de Gran Canaria.", ans: "LAS CANTERAS", note: "Una de las mejores playas urbanas del mundo." },
+      { def: "Monumento natural volcánico más emblemático en el centro de Gran Canaria.", ans: "ROQUE NUBLO", note: "El símbolo sagrado de la isla." },
+      { def: "Formación espectacular de montañas de arena junto al mar en el sur de Gran Canaria.", ans: "DUNAS DE MASPALOMAS", note: "Un pequeño desierto junto al Atlántico." },
+      { def: "Persona ingenua, boba o fácil de engañar.", ans: "TOTOROTA / TOLETE", note: "Muy usado en tono de broma." },
+      { def: "Cantidad muy grande o abundante de algo («un... de cosas»).", ans: "FLEJE", note: "Hay un fleje de gente." },
+      { def: "Cantidad mínima o muy pequeña de algo («un...»).", ans: "PISCO", note: "Ponme un pisco nada más." },
+      { def: "Rabieta o enfado grande, especialmente de un niño.", ans: "PERRETA", note: "Cogió una buena perreta." },
+      { def: "Hambre muy intensa o sensación de vacío en el estómago.", ans: "JILORIO", note: "Tengo un jilorio que no veo." },
+      { def: "Cremallera de un pantalón, chaqueta o mochila.", ans: "CREMALLERA / ZÍPER", note: "En algunas zonas se oye «zíper»." },
+      { def: "Bolígrafo (utensilio de tinta para escribir).", ans: "BOLI / LAPICERO", note: "En Canarias se llama «lapicero» al bolígrafo y «lápiz» al de grafito." },
+      { def: "Charco grande de agua en la calle tras llover.", ans: "CHARCO / TOLLINA", note: "¡Cuidado no pises el charco!" },
+      { def: "Piscina natural o charco marino en la costa volcánica.", ans: "CHARCO", note: "Bañarse en los charcos del norte de Gran Canaria." },
+      { def: "Aguardiente o bebida alcohólica fuerte tradicional de caña de azúcar.", ans: "RON / CAÑA", note: "Base del ron miel y del ron de Telde o Arucas." }
+    ];
+
+    // =========================================================================
+    // 3. PRESETS PARA HASTA 20 PAREJAS (40 PERSONAS)
+    // =========================================================================
+    const PAIR_PRESETS = [
+      { name: "Pareja 1 · Los Baifos", icon: "🐐", color: "bg-amber-500" },
+      { name: "Pareja 2 · Los Mojos", icon: "🌶️", color: "bg-rose-500" },
+      { name: "Pareja 3 · Los Gofios", icon: "🌾", color: "bg-sky-600" },
+      { name: "Pareja 4 · Los Clipper", icon: "🍓", color: "bg-pink-500" },
+      { name: "Pareja 5 · Los Timples", icon: "🎸", color: "bg-emerald-600" },
+      { name: "Pareja 6 · Los Tropical", icon: "🌴", color: "bg-teal-600" },
+      { name: "Pareja 7 · Las Papas", icon: "🥔", color: "bg-orange-500" },
+      { name: "Pareja 8 · Los Plátanos", icon: "🍌", color: "bg-yellow-500" },
+      { name: "Pareja 9 · Los Nublos", icon: "⛰️", color: "bg-indigo-600" },
+      { name: "Pareja 10 · Las Canteras", icon: "🏖️", color: "bg-cyan-600" },
+      { name: "Pareja 11 · Las Dunas", icon: "🏜️", color: "bg-amber-600" },
+      { name: "Pareja 12 · Los Suspiros", icon: "☁️", color: "bg-violet-500" },
+      { name: "Pareja 13 · Las Ambrosías", icon: "🍫", color: "bg-stone-600" },
+      { name: "Pareja 14 · Los Enyesques", icon: "🧀", color: "bg-lime-600" },
+      { name: "Pareja 15 · Los Guaguas", icon: "🚌", color: "bg-blue-600" },
+      { name: "Pareja 16 · Los Tenderetes", icon: "🎶", color: "bg-fuchsia-600" },
+      { name: "Pareja 17 · Los Puntales", icon: "⭐", color: "bg-red-600" },
+      { name: "Pareja 18 · Las Cholas", icon: "🩴", color: "bg-emerald-500" },
+      { name: "Pareja 19 · Los Ron Miel", icon: "🍯", color: "bg-amber-700" },
+      { name: "Pareja 20 · Los Polvitos", icon: "🍮", color: "bg-sky-700" }
+    ];
+
+    let state = {
+      pairCount: 15,
+      goalPoints: 5,
+      teams: [],
+      currentTeamIdx: 0,
+      usedExpIndices: new Set(),
+      usedWordIndices: new Set(),
+      currentCardType: null,
+      currentCard: null,
+      answeredCurrent: false,
+      timerSeconds: 60,
+      timerInterval: null,
+      timerRunning: false
+    };
+
+    // =========================================================================
+    // 4. SINTETIZADOR DE SONIDO (WEB AUDIO API)
+    // =========================================================================
+    let audioCtx = null;
+    function playTone(freq, duration = 0.18, type = 'sine', delay = 0) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function soundSuccess() {
+      playTone(523.25, 0.14, 'triangle', 0);
+      playTone(659.25, 0.14, 'triangle', 0.12);
+      playTone(783.99, 0.28, 'triangle', 0.24);
+    }
+
+    function soundFail() {
+      playTone(260, 0.22, 'sawtooth', 0);
+      playTone(195, 0.38, 'sawtooth', 0.2);
+    }
+
+    function soundTick() {
+      playTone(880, 0.06, 'sine', 0);
+    }
+
+    function soundVictory() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.25, 'triangle', i * 0.14));
+    }
+
+    // =========================================================================
+    // 5. INICIALIZACIÓN Y CONFIGURACIÓN DE PAREJAS
+    // =========================================================================
+    function initSetup() {
+      document.getElementById('total-exp-count').textContent = `${EXPRESSIONS_DB.length} expresiones`;
+      document.getElementById('total-pal-count').textContent = `${WORDS_DB.length} palabras`;
+      setPairCount(state.pairCount);
+      setGoalPoints(state.goalPoints);
+      renderChuleta();
+    }
+
+    function setPairCount(count) {
+      state.pairCount = count;
+      const slider = document.getElementById('pair-count-slider');
+      if (slider) slider.value = count;
+
+      const badge = document.getElementById('pair-count-badge');
+      if (badge) badge.textContent = `${count} parejas (${count * 2} pers.)`;
+
+      document.querySelectorAll('.pair-preset-btn').forEach(btn => {
+        const active = Number(btn.dataset.count) === count;
+        btn.className = active
+          ? 'pair-preset-btn py-2 rounded-xl font-black text-xs sm:text-sm border-2 border-sky-600 bg-sky-600 text-white shadow-sm transition'
+          : 'pair-preset-btn py-2 rounded-xl font-black text-xs sm:text-sm border-2 border-sky-200 bg-white text-sky-900 hover:bg-sky-100 transition';
+      });
+      renderPairInputs();
+    }
+
+    function setGoalPoints(pts) {
+      state.goalPoints = pts;
+      document.querySelectorAll('.goal-btn').forEach(btn => {
+        const active = Number(btn.dataset.goal) === pts;
+        btn.className = active
+          ? 'goal-btn py-3 rounded-xl font-black text-base border-2 border-amber-500 bg-amber-400 text-sky-950 shadow-sm transition'
+          : 'goal-btn py-3 rounded-xl font-black text-base border-2 border-amber-200 bg-white text-amber-900 hover:bg-amber-100 transition';
+      });
+    }
+
+    function renderPairInputs(forceDefaults = false) {
+      const container = document.getElementById('pair-inputs-container');
+      const existingValues = forceDefaults
+        ? []
+        : Array.from(container.querySelectorAll('input')).map(i => i.value);
+      container.innerHTML = '';
+
+      for (let i = 0; i < state.pairCount; i++) {
+        const preset = PAIR_PRESETS[i];
+        const val = existingValues[i] !== undefined ? existingValues[i] : preset.name;
+        const div = document.createElement('div');
+        div.className = 'flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2 focus-within:border-sky-500 focus-within:bg-white transition';
+        div.innerHTML = `
+          <span class="w-9 h-9 rounded-xl ${preset.color} text-white font-black text-xs flex flex-col items-center justify-center shrink-0 shadow-sm leading-none">
+            <span class="text-sm">${preset.icon}</span>
+            <span class="text-[9px] mt-0.5">#${i + 1}</span>
+          </span>
+          <input type="text" maxlength="28" value="${val.replace(/"/g, '&quot;')}"
+            placeholder="Pareja ${i + 1}: Nombres..."
+            class="w-full bg-transparent font-bold text-slate-800 text-xs sm:text-sm focus:outline-none" />
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    function autofillDefaultPairs() {
+      renderPairInputs(true);
+    }
+
+    function clearPairInputs() {
+      document.querySelectorAll('#pair-inputs-container input').forEach(inp => {
+        inp.value = '';
+      });
+    }
+
+    function startGame() {
+      const inputs = Array.from(document.querySelectorAll('#pair-inputs-container input'));
+      state.teams = inputs.map((inp, idx) => {
+        const preset = PAIR_PRESETS[idx];
+        return {
+          num: idx + 1,
+          name: inp.value.trim() || preset.name,
+          icon: preset.icon,
+          color: preset.color,
+          score: 0
+        };
+      });
+
+      state.currentTeamIdx = 0;
+      state.usedExpIndices.clear();
+      state.usedWordIndices.clear();
+      state.answeredCurrent = false;
+
+      document.getElementById('display-goal').textContent = state.goalPoints;
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-victory').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+      document.getElementById('screen-game').classList.add('flex');
+      document.getElementById('btn-reiniciar').classList.remove('hidden');
+
+      renderRaceBoard();
+      prepareTurnUI();
+    }
+
+    function resetToSetup() {
+      stopTimer();
+      toggleModal('modal-reset', false);
+      toggleModal('modal-grajea', false);
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('flex');
+      document.getElementById('screen-victory').classList.add('hidden');
+      document.getElementById('screen-setup').classList.remove('hidden');
+      document.getElementById('btn-reiniciar').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. TABLERO COMPACTO EN CUADRÍCULA Y TURNOS
+    // =========================================================================
+    function renderRaceBoard() {
+      const board = document.getElementById('race-board');
+      board.innerHTML = '';
+
+      const maxScore = Math.max(...state.teams.map(t => t.score));
+      const leaders = maxScore > 0 ? state.teams.filter(t => t.score === maxScore) : [];
+      const leaderBadge = document.getElementById('leader-badge');
+      if (leaderBadge) {
+        if (leaders.length === 0) {
+          leaderBadge.textContent = 'En cabeza: Empate a 0';
+        } else if (leaders.length === 1) {
+          leaderBadge.textContent = `👑 Líder: ${leaders[0].name} (${maxScore} pts)`;
+        } else {
+          leaderBadge.textContent = `👑 ${leaders.length} parejas empatadas a ${maxScore} pts`;
+        }
+      }
+
+      state.teams.forEach((team, idx) => {
+        const isCurrent = idx === state.currentTeamIdx;
+        const pct = Math.min(100, Math.round((team.score / state.goalPoints) * 100));
+
+        const card = document.createElement('div');
+        card.onclick = () => selectTurnTeam(idx);
+        card.title = 'Pulsa para dar el turno a esta pareja';
+        card.className = `cursor-pointer rounded-2xl p-2 border transition select-none ${
+          isCurrent
+            ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-400/60 shadow-sm'
+            : 'bg-slate-50/90 border-slate-200/90 hover:border-sky-300'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5 mb-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-5 h-5 rounded-md ${team.color} text-white text-[10px] font-black flex items-center justify-center shrink-0">
+                ${team.num}
+              </span>
+              <span class="text-xs font-extrabold ${isCurrent ? 'text-sky-950' : 'text-slate-700'} truncate">
+                ${team.name.replace(/^Pareja\s+\d+\s*[·-]\s*/i, '')}
+              </span>
+            </div>
+            <span class="text-[11px] font-black ${isCurrent ? 'text-amber-800' : 'text-slate-600'} shrink-0">
+              ${team.score}/${state.goalPoints}
+            </span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${team.color} rounded-full transition-all duration-500" style="width: ${Math.max(6, pct)}%"></div>
+          </div>
+        `;
+        board.appendChild(card);
+      });
+    }
+
+    function selectTurnTeam(idx) {
+      if (idx === state.currentTeamIdx) return;
+      state.currentTeamIdx = idx;
+      prepareTurnUI();
+    }
+
+    function adjustCurrentTeamScore(delta) {
+      const team = state.teams[state.currentTeamIdx];
+      team.score = Math.max(0, team.score + delta);
+      renderRaceBoard();
+      checkVictory();
+    }
+
+    function prepareTurnUI() {
+      stopTimer();
+      resetTimerDisplay();
+      state.answeredCurrent = false;
+      state.currentCard = null;
+      state.currentCardType = null;
+
+      const team = state.teams[state.currentTeamIdx];
+      document.getElementById('current-team-name').textContent = team.name;
+      document.getElementById('current-team-icon').textContent = team.icon;
+      document.getElementById('current-team-num').textContent = `#${team.num}`;
+
+      const remExp = EXPRESSIONS_DB.length - state.usedExpIndices.size;
+      const remWord = WORDS_DB.length - state.usedWordIndices.size;
+      document.getElementById('deck-remaining-label').textContent = `Pareja ${team.num} de ${state.teams.length} · Quedan ${remExp} expr. y ${remWord} palabras`;
+
+      document.getElementById('state-spin').classList.remove('hidden');
+      document.getElementById('state-expression').classList.add('hidden');
+      document.getElementById('state-expression').classList.remove('flex');
+      document.getElementById('state-word').classList.add('hidden');
+      document.getElementById('state-word').classList.remove('flex');
+
+      const btnTimer = document.getElementById('btn-timer-toggle');
+      btnTimer.disabled = true;
+      btnTimer.className = 'px-3.5 py-3 rounded-xl bg-slate-100 text-slate-400 font-extrabold text-xs sm:text-sm transition disabled:opacity-50';
+      document.getElementById('timer-status-text').textContent = 'Esperando tarjeta...';
+
+      renderRaceBoard();
+    }
+
+    // =========================================================================
+    // 7. TEMPORIZADOR DE 60 SEGUNDOS
+    // =========================================================================
+    function resetTimerDisplay() {
+      state.timerSeconds = 60;
+      const disp = document.getElementById('timer-display');
+      const circle = document.getElementById('timer-circle');
+      disp.textContent = '60';
+      circle.className = 'w-16 h-16 rounded-2xl bg-sky-100 text-sky-800 flex flex-col items-center justify-center font-black border-2 border-sky-300 transition-colors';
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerRunning = true;
+      const btnTimer = document.getElementById('btn-timer-toggle');
+      btnTimer.disabled = false;
+      btnTimer.textContent = '⏸️ Pausar';
+      btnTimer.className = 'px-3.5 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm transition';
+      document.getElementById('timer-status-text').textContent = '¡Corriendo el minuto!';
+
+      state.timerInterval = setInterval(() => {
+        if (!state.timerRunning) return;
+        state.timerSeconds--;
+        const disp = document.getElementById('timer-display');
+        const circle = document.getElementById('timer-circle');
+        disp.textContent = state.timerSeconds;
+
+        if (state.timerSeconds <= 10 && state.timerSeconds > 0) {
+          circle.className = 'w-16 h-16 rounded-2xl bg-rose-100 text-rose-700 flex flex-col items-center justify-center font-black border-2 border-rose-400 animate-pulse';
+          soundTick();
+        }
+
+        if (state.timerSeconds <= 0) {
+          stopTimer();
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      if (state.answeredCurrent) return;
+      state.timerRunning = !state.timerRunning;
+      const btnTimer = document.getElementById('btn-timer-toggle');
+      if (state.timerRunning) {
+        btnTimer.textContent = '⏸️ Pausar';
+        document.getElementById('timer-status-text').textContent = '¡Corriendo el minuto!';
+      } else {
+        btnTimer.textContent = '▶️ Reanudar';
+        document.getElementById('timer-status-text').textContent = 'Tiempo en pausa';
+      }
+    }
+
+    function stopTimer() {
+      state.timerRunning = false;
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function handleTimeOut() {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      document.getElementById('timer-status-text').textContent = '¡Tiempo agotado!';
+      document.getElementById('btn-timer-toggle').disabled = true;
+      soundFail();
+
+      let revealInfo = '';
+      if (state.currentCardType === 'exp') {
+        revealInfo = `<strong>Significado real:</strong> ${state.currentCard.real}`;
+        showExpressionFeedback(false, '⏰ ¡Se acabó el minuto!', state.currentCard.real);
+      } else {
+        revealWordAnswer(true);
+        revealInfo = `<strong>La palabra era:</strong> ${state.currentCard.ans}`;
+      }
+
+      openGrajeaModal(
+        '⏰ ¡Se agotó el minuto!',
+        'El reloj llegó a cero antes de responder. ¡Los dos miembros de la pareja comen grajea!',
+        revealInfo
+      );
+    }
+
+    // =========================================================================
+    // 8. MECÁNICA DE AZAR Y TARJETAS
+    // =========================================================================
+    function drawRandomCard() {
+      const wheel = document.getElementById('wheel-icon');
+      wheel.classList.remove('animate-spin-once');
+      void wheel.offsetWidth;
+      wheel.classList.add('animate-spin-once');
+
+      if (state.usedExpIndices.size >= EXPRESSIONS_DB.length) state.usedExpIndices.clear();
+      if (state.usedWordIndices.size >= WORDS_DB.length) state.usedWordIndices.clear();
+
+      const pickExpression = Math.random() < 0.5;
+
+      setTimeout(() => {
+        document.getElementById('state-spin').classList.add('hidden');
+        if (pickExpression) {
+          loadExpressionCard();
+        } else {
+          loadWordCard();
+        }
+        startTimer();
+      }, 320);
+    }
+
+    function getUnusedIndex(total, usedSet) {
+      const available = [];
+      for (let i = 0; i < total; i++) {
+        if (!usedSet.has(i)) available.push(i);
+      }
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      usedSet.add(chosen);
+      return chosen;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function loadExpressionCard() {
+      state.currentCardType = 'exp';
+      const idx = getUnusedIndex(EXPRESSIONS_DB.length, state.usedExpIndices);
+      const card = EXPRESSIONS_DB[idx];
+      state.currentCard = card;
+
+      document.getElementById('exp-prompt').textContent = card.expr;
+      const feedbackBox = document.getElementById('exp-feedback');
+      feedbackBox.classList.add('hidden');
+
+      const options = shuffleArray([
+        { text: card.real, isCorrect: true, tag: 'Real' },
+        { text: card.literal, isCorrect: false, tag: 'Trampa literal' },
+        { text: card.opposite, isCorrect: false, tag: 'Trampa contraria' }
+      ]);
+
+      const letters = ['A', 'B', 'C'];
+      const optionsContainer = document.getElementById('exp-options');
+      optionsContainer.innerHTML = '';
+
+      options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'exp-opt-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50/70 transition flex items-start gap-3.5 active:scale-[0.99]';
+        btn.innerHTML = `
+          <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-900 font-black text-base flex items-center justify-center shrink-0 mt-0.5">
+            ${letters[i]}
+          </span>
+          <span class="font-bold text-slate-800 text-base sm:text-lg leading-snug">${opt.text}</span>
+        `;
+        btn.onclick = () => selectExpressionOption(btn, opt, options);
+        optionsContainer.appendChild(btn);
+      });
+
+      const expPanel = document.getElementById('state-expression');
+      expPanel.classList.remove('hidden');
+      expPanel.classList.add('flex');
+    }
+
+    function selectExpressionOption(clickedBtn, chosenOpt, allOptions) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+      stopTimer();
+      document.getElementById('btn-timer-toggle').disabled = true;
+
+      const buttons = Array.from(document.querySelectorAll('.exp-opt-btn'));
+      buttons.forEach((b, idx) => {
+        b.disabled = true;
+        const opt = allOptions[idx];
+        if (opt.isCorrect) {
+          b.className = 'exp-opt-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-start gap-3.5';
+        } else if (b === clickedBtn && !opt.isCorrect) {
+          b.className = 'exp-opt-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-start gap-3.5';
+        } else {
+          b.className = 'exp-opt-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 opacity-60 flex items-start gap-3.5';
+        }
+      });
+
+      if (chosenOpt.isCorrect) {
+        soundSuccess();
+        document.getElementById('timer-status-text').textContent = '¡Acierto de la pareja!';
+        addPointToCurrentTeam();
+        showExpressionFeedback(true, '✅ ¡VERDADERO! (+1 punto para la pareja)', state.currentCard.real);
+      } else {
+        soundFail();
+        document.getElementById('timer-status-text').textContent = '¡Fallo!';
+        showExpressionFeedback(false, `❌ ¡FALSO! Cayeron en la ${chosenOpt.tag.toLowerCase()}`, `Significado real: ${state.currentCard.real}`);
+        openGrajeaModal(
+          `❌ ¡Falso! (${chosenOpt.tag})`,
+          'Han picado el anzuelo con esa opción. ¡Los dos miembros de la pareja deben comer grajea!',
+          `<strong>Significado verdadero:</strong> ${state.currentCard.real}`
+        );
+      }
+    }
+
+    function showExpressionFeedback(isSuccess, title, desc) {
+      const box = document.getElementById('exp-feedback');
+      const titleEl = document.getElementById('exp-feedback-title');
+      const descEl = document.getElementById('exp-feedback-desc');
+
+      box.className = isSuccess
+        ? 'rounded-2xl p-4 sm:p-5 border-2 border-emerald-400 bg-emerald-50 text-emerald-950 animate-pop'
+        : 'rounded-2xl p-4 sm:p-5 border-2 border-rose-400 bg-rose-50 text-rose-950 animate-pop';
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+      box.classList.remove('hidden');
+    }
+
+    function loadWordCard() {
+      state.currentCardType = 'word';
+      const idx = getUnusedIndex(WORDS_DB.length, state.usedWordIndices);
+      const card = WORDS_DB[idx];
+      state.currentCard = card;
+
+      document.getElementById('word-definition').textContent = card.def;
+      document.getElementById('word-answer-text').textContent = card.ans;
+      document.getElementById('word-answer-note').textContent = card.note;
+
+      document.getElementById('word-reveal-box').classList.remove('hidden');
+      document.getElementById('word-answer-panel').classList.add('hidden');
+      document.getElementById('word-answer-panel').classList.remove('flex');
+
+      const wordPanel = document.getElementById('state-word');
+      wordPanel.classList.remove('hidden');
+      wordPanel.classList.add('flex');
+    }
+
+    function revealWordAnswer(fromTimeout = false) {
+      if (!fromTimeout) {
+        stopTimer();
+        document.getElementById('timer-status-text').textContent = 'Jueces deliberando...';
+        document.getElementById('btn-timer-toggle').disabled = true;
+      }
+      document.getElementById('word-reveal-box').classList.add('hidden');
+      const panel = document.getElementById('word-answer-panel');
+      panel.classList.remove('hidden');
+      panel.classList.add('flex');
+    }
+
+    function judgeWord(isCorrect) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      if (isCorrect) {
+        soundSuccess();
+        addPointToCurrentTeam();
+        if (!checkVictory()) {
+          nextTurn();
+        }
+      } else {
+        soundFail();
+        openGrajeaModal(
+          '❌ ¡Palabra fallada!',
+          'Los jueces Johanna y Enrique dictaminan fallo. ¡Los dos de la pareja a comer grajea!',
+          `<strong>La palabra canaria era:</strong> ${state.currentCard.ans}`
+        );
+      }
+    }
+
+    // =========================================================================
+    // 9. PUNTUACIÓN, GRAJEAS, CHULETA JUECES Y VICTORIA
+    // =========================================================================
+    function addPointToCurrentTeam() {
+      state.teams[state.currentTeamIdx].score++;
+      renderRaceBoard();
+      checkVictory();
+    }
+
+    function checkVictory() {
+      const winner = state.teams.find(t => t.score >= state.goalPoints);
+      if (!winner) return false;
+
+      stopTimer();
+      soundVictory();
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('flex');
+      document.getElementById('screen-victory').classList.remove('hidden');
+
+      document.getElementById('winner-team-title').textContent = `${winner.icon} ¡${winner.name}!`;
+
+      const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+      const standingsEl = document.getElementById('final-standings');
+      standingsEl.innerHTML = '<div class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">Clasificación final de parejas</div>';
+      sorted.forEach((t, i) => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between py-1.5 border-b border-slate-200/70 last:border-none font-bold text-sm';
+        div.innerHTML = `
+          <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`} ${t.icon} ${t.name}</span>
+          <span class="font-black text-sky-800">${t.score} pts</span>
+        `;
+        standingsEl.appendChild(div);
+      });
+
+      return true;
+    }
+
+    function nextTurn() {
+      if (checkVictory()) return;
+      state.currentTeamIdx = (state.currentTeamIdx + 1) % state.teams.length;
+      prepareTurnUI();
+    }
+
+    function openGrajeaModal(badgeText, detailText, correctHtml) {
+      document.getElementById('grajea-reason-badge').textContent = badgeText;
+      document.getElementById('grajea-detail-text').textContent = detailText;
+      const rev = document.getElementById('grajea-correct-reveal');
+      if (correctHtml) {
+        rev.innerHTML = correctHtml;
+        rev.classList.remove('hidden');
+      } else {
+        rev.classList.add('hidden');
+      }
+      toggleModal('modal-grajea', true);
+    }
+
+    function closeGrajeaModal() {
+      toggleModal('modal-grajea', false);
+      if (state.currentCardType === 'word') {
+        nextTurn();
+      }
+    }
+
+    function switchJudgeTab(tab) {
+      const btnReglas = document.getElementById('tab-btn-reglas');
+      const btnChuleta = document.getElementById('tab-btn-chuleta');
+      const contentReglas = document.getElementById('tab-content-reglas');
+      const contentChuleta = document.getElementById('tab-content-chuleta');
+
+      if (tab === 'reglas') {
+        btnReglas.className = 'px-4 py-2.5 rounded-t-xl font-black text-xs sm:text-sm bg-white text-sky-800 border-t border-x border-slate-200 -mb-px';
+        btnChuleta.className = 'px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900';
+        contentReglas.classList.remove('hidden');
+        contentChuleta.classList.add('hidden');
+      } else {
+        btnChuleta.className = 'px-4 py-2.5 rounded-t-xl font-black text-xs sm:text-sm bg-white text-sky-800 border-t border-x border-slate-200 -mb-px';
+        btnReglas.className = 'px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900';
+        contentChuleta.classList.remove('hidden');
+        contentReglas.classList.add('hidden');
+      }
+    }
+
+    function renderChuleta() {
+      const list = document.getElementById('chuleta-list');
+      if (!list) return;
+      const query = (document.getElementById('chuleta-search')?.value || '').toLowerCase().trim();
+      list.innerHTML = '';
+
+      const expHeader = document.createElement('div');
+      expHeader.className = 'text-xs font-black uppercase tracking-wider text-sky-700 pt-1';
+      expHeader.textContent = `Expresiones Canarias (${EXPRESSIONS_DB.length})`;
+      list.appendChild(expHeader);
+
+      EXPRESSIONS_DB.filter(item =>
+        !query || item.expr.toLowerCase().includes(query) || item.real.toLowerCase().includes(query)
+      ).forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl bg-sky-50/70 border border-sky-200/80';
+        div.innerHTML = `<div class="font-black text-sky-950">${item.expr}</div><div class="text-slate-700 text-xs mt-0.5">${item.real}</div>`;
+        list.appendChild(div);
+      });
+
+      const wordHeader = document.createElement('div');
+      wordHeader.className = 'text-xs font-black uppercase tracking-wider text-amber-700 pt-3';
+      wordHeader.textContent = `Palabras Canarias (${WORDS_DB.length})`;
+      list.appendChild(wordHeader);
+
+      WORDS_DB.filter(item =>
+        !query || item.ans.toLowerCase().includes(query) || item.def.toLowerCase().includes(query)
+      ).forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl bg-amber-50/70 border border-amber-200/80';
+        div.innerHTML = `<div class="font-black text-amber-950">${item.ans}</div><div class="text-slate-700 text-xs mt-0.5">${item.def}</div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (show) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+
+    initSetup();
+  </script>
+</body>
+</html>
